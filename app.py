@@ -1557,16 +1557,21 @@ elif page == "⬇️ Export to Excel":
 
                 if not tab_log.empty:
                     ilog   = tab_log[tab_log["ITEM"] == name]
-                    add_in = ilog["ADD_IN"].apply(num).sum()
-                    over   = ilog["OVER"].apply(num).sum()
-                    dmg    = ilog["DAMAGED_OUT"].apply(num).sum()
-                    cafe   = ilog["CAFE"].apply(num).sum()
-                    bar    = ilog["BAR"].apply(num).sum()
-                    kac    = ilog["KITCHEN_ALACARTE"].apply(num).sum()
-                    kbq    = ilog["KITCHEN_BANQUET"].apply(num).sum()
-                    resto  = ilog["RESTO"].apply(num).sum()
-                    others = ilog["OTHERS"].apply(num).sum()
-                    spoil  = ilog["SPOILAGE"].apply(num).sum()
+                    # num(...) wraps the .sum() too: when ilog has zero rows for this
+                    # item (no transaction that day), pandas' .sum() on an empty
+                    # object-dtype column returns '' instead of 0, which then blows up
+                    # the "ending = beg + add_in + ..." arithmetic below with a
+                    # TypeError. num() turns that stray '' back into 0.0 safely.
+                    add_in = num(ilog["ADD_IN"].apply(num).sum())
+                    over   = num(ilog["OVER"].apply(num).sum())
+                    dmg    = num(ilog["DAMAGED_OUT"].apply(num).sum())
+                    cafe   = num(ilog["CAFE"].apply(num).sum())
+                    bar    = num(ilog["BAR"].apply(num).sum())
+                    kac    = num(ilog["KITCHEN_ALACARTE"].apply(num).sum())
+                    kbq    = num(ilog["KITCHEN_BANQUET"].apply(num).sum())
+                    resto  = num(ilog["RESTO"].apply(num).sum())
+                    others = num(ilog["OTHERS"].apply(num).sum())
+                    spoil  = num(ilog["SPOILAGE"].apply(num).sum())
                 else:
                     add_in=over=dmg=cafe=bar=kac=kbq=resto=others=spoil=0.0
 
@@ -1643,16 +1648,21 @@ elif page == "⬇️ Export to Excel":
                 beg  = item_running.get(name, 0.0)
                 if not tab_log.empty:
                     ilog   = tab_log[tab_log["ITEM"] == name]
-                    add_in = ilog["ADD_IN"].apply(num).sum()
-                    over   = ilog["OVER"].apply(num).sum()
-                    dmg    = ilog["DAMAGED_OUT"].apply(num).sum()
-                    cafe   = ilog["CAFE"].apply(num).sum()
-                    bar    = ilog["BAR"].apply(num).sum()
-                    kac    = ilog["KITCHEN_ALACARTE"].apply(num).sum()
-                    kbq    = ilog["KITCHEN_BANQUET"].apply(num).sum()
-                    resto  = ilog["RESTO"].apply(num).sum()
-                    others = ilog["OTHERS"].apply(num).sum()
-                    spoil  = ilog["SPOILAGE"].apply(num).sum()
+                    # num(...) wraps the .sum() too: when ilog has zero rows for this
+                    # item (no transaction that day), pandas' .sum() on an empty
+                    # object-dtype column returns '' instead of 0, which then blows up
+                    # the "ending = beg + add_in + ..." arithmetic below with a
+                    # TypeError. num() turns that stray '' back into 0.0 safely.
+                    add_in = num(ilog["ADD_IN"].apply(num).sum())
+                    over   = num(ilog["OVER"].apply(num).sum())
+                    dmg    = num(ilog["DAMAGED_OUT"].apply(num).sum())
+                    cafe   = num(ilog["CAFE"].apply(num).sum())
+                    bar    = num(ilog["BAR"].apply(num).sum())
+                    kac    = num(ilog["KITCHEN_ALACARTE"].apply(num).sum())
+                    kbq    = num(ilog["KITCHEN_BANQUET"].apply(num).sum())
+                    resto  = num(ilog["RESTO"].apply(num).sum())
+                    others = num(ilog["OTHERS"].apply(num).sum())
+                    spoil  = num(ilog["SPOILAGE"].apply(num).sum())
                 else:
                     add_in=over=dmg=cafe=bar=kac=kbq=resto=others=spoil=0.0
                 item_running[name] = beg + add_in + over - dmg - cafe - bar - kac - kbq - resto - others - spoil
@@ -1698,16 +1708,19 @@ elif page == "⬇️ Export to Excel":
 
             if not range_log.empty:
                 ilog   = range_log[range_log["ITEM"] == name]
-                add_in = ilog["ADD_IN"].apply(num).sum()
-                over   = ilog["OVER"].apply(num).sum()
-                dmg    = ilog["DAMAGED_OUT"].apply(num).sum()
-                cafe   = ilog["CAFE"].apply(num).sum()
-                bar    = ilog["BAR"].apply(num).sum()
-                kac    = ilog["KITCHEN_ALACARTE"].apply(num).sum()
-                kbq    = ilog["KITCHEN_BANQUET"].apply(num).sum()
-                resto  = ilog["RESTO"].apply(num).sum()
-                others = ilog["OTHERS"].apply(num).sum()
-                spoil  = ilog["SPOILAGE"].apply(num).sum()
+                # num(...) wraps the .sum() too — see the same guard in write_day_sheet
+                # above: an item with zero matching rows in this date range would
+                # otherwise sum to '' and crash the ending-stock arithmetic.
+                add_in = num(ilog["ADD_IN"].apply(num).sum())
+                over   = num(ilog["OVER"].apply(num).sum())
+                dmg    = num(ilog["DAMAGED_OUT"].apply(num).sum())
+                cafe   = num(ilog["CAFE"].apply(num).sum())
+                bar    = num(ilog["BAR"].apply(num).sum())
+                kac    = num(ilog["KITCHEN_ALACARTE"].apply(num).sum())
+                kbq    = num(ilog["KITCHEN_BANQUET"].apply(num).sum())
+                resto  = num(ilog["RESTO"].apply(num).sum())
+                others = num(ilog["OTHERS"].apply(num).sum())
+                spoil  = num(ilog["SPOILAGE"].apply(num).sum())
             else:
                 add_in=over=dmg=cafe=bar=kac=kbq=resto=others=spoil=0.0
 
